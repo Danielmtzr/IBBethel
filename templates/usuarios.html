@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Usuarios{% endblock %}
+{% block cuerpo %}
+<h1 class="titulo-pagina">Usuarios de la plataforma</h1>
+<div class="tarjeta">
+  <p class="eyebrow">Crear usuario</p>
+  <form method="post" class="formulario form-linea">
+    <label>Nombre<input name="nombre" required placeholder="Hno. Samuel Torres"></label>
+    <label>Usuario<input name="usuario" required placeholder="samuel"></label>
+    <label>Contraseña<input type="password" name="password" required minlength="8" placeholder="Mínimo 8 caracteres"></label>
+    <label>Rol
+      <select name="rol"><option value="lider">Líder</option><option value="admin">Administrador</option></select>
+    </label>
+    <button class="btn btn-primario">Crear</button>
+  </form>
+  <p class="sub">Los líderes pueden usar todo excepto esta sección. Los administradores también gestionan usuarios.</p>
+</div>
+<div class="tarjeta tarjeta-tabla">
+  {% for u in usuarios %}
+  <div class="fila fila-borde">
+    <div><strong>{{ u.nombre }}</strong><span class="sub">@{{ u.usuario }} · {{ 'Administrador' if u.es_admin else 'Líder' }}</span></div>
+    <div class="acciones">
+      <form method="post" action="{{ url_for('usuario_reset', uid=u.id) }}" class="form-inline">
+        <input type="password" name="password" placeholder="Nueva contraseña" minlength="8" required>
+        <button class="btn btn-mini">Cambiar</button>
+      </form>
+      {% if u.id != current_user.id %}
+      <form method="post" action="{{ url_for('usuario_eliminar', uid=u.id) }}" onsubmit="return confirm('¿Eliminar al usuario {{ u.usuario }}?')">
+        <button class="btn btn-mini btn-peligro">Eliminar</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
